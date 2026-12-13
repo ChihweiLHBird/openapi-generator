@@ -229,6 +229,29 @@ public class TypeScriptClientCodegenTest {
     }
 
     @Test
+    public void testStringExamplesAreEscaped() throws Exception {
+        final File output = Files.createTempDirectory("typescriptnodeclient_").toFile();
+        output.deleteOnExit();
+
+        final CodegenConfigurator configurator = new CodegenConfigurator()
+                .setGeneratorName("typescript")
+                .setInputSpec("src/test/resources/3_0/typescript/example-string-escaping.yaml")
+                .setOutputDir(output.getAbsolutePath().replace("\\", "/"));
+
+        final ClientOptInput clientOptInput = configurator.toClientOptInput();
+        final DefaultGenerator generator = new DefaultGenerator();
+        final List<File> files = generator.opts(clientOptInput).generate();
+        files.forEach(File::deleteOnExit);
+
+        Path docs = Paths.get(output + "/docs/DefaultApi.md");
+        TestUtils.assertFileContains(docs,
+                "quoteInPattern: \"a\\\"b\",",
+                "quoteInExample: \"say \\\"hi\\\"\",",
+                "backslashInExample: \"C:\\\\temp\",",
+                "multiLineExample: `first \\`line\\`\nsecond \\${line}`,");
+    }
+
+    @Test
     public void testDeprecatedOperation() throws Exception {
         final File output = Files.createTempDirectory("typescriptnodeclient_").toFile();
         output.deleteOnExit();

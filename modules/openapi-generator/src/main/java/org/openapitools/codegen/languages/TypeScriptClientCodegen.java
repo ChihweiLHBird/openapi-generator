@@ -645,7 +645,8 @@ public class TypeScriptClientCodegen extends AbstractTypeScriptClientCodegen imp
     }
 
     /***
-     * Ensures that the string has a leading and trailing quote
+     * Ensures that the string has a leading and trailing quote, escaping the characters
+     * that would otherwise end the TypeScript string literal early
      *
      * @param in input string
      * @return quoted string
@@ -655,13 +656,13 @@ public class TypeScriptClientCodegen extends AbstractTypeScriptClientCodegen imp
         Matcher matcher = pattern.matcher(in);
         if (matcher.find()) {
             // if a string has a new line in it add backticks to make it a typescript multiline string
-            return "`" + in + "`";
+            return "`" + in.replace("\\", "\\\\").replace("`", "\\`").replace("${", "\\${") + "`";
         }
         String strPattern = "^['\"].*?['\"]$";
         if (in.matches(strPattern)) {
             return in;
         }
-        return "\"" + in + "\"";
+        return "\"" + in.replace("\\", "\\\\").replace("\"", "\\\"") + "\"";
     }
 
     @Override

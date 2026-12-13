@@ -1,0 +1,34 @@
+openapi: 3.0.3
+info:
+  title: Example string escaping
+  version: 1.0.0
+paths:
+  /things:
+    post:
+      operationId: createThing
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/Thing'
+      responses:
+        '200':
+          description: OK
+components:
+  schemas:
+    Thing:
+      type: object
+      properties:
+        quoteInPattern:
+          type: string
+          pattern: '^a"b$'
+        quoteInExample:
+          type: string
+          example: 'say "hi"'
+        backslashInExample:
+          type: string
+          example: 'C:\temp'
+        multiLineExample:
+          type: string
+          example: "first `line`\nsecond ${line}"
